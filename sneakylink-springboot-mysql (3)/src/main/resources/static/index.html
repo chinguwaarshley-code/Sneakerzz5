@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SneakyLink — Footwear Platform</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-wrap">
+      <div class="logo-badge">SL</div>
+      <div>
+        <div class="brand-title">SneakyLink <span id="rolePill" class="role-pill">CUSTOMER</span></div>
+        <div class="brand-sub" id="userBanner">Guest Shopper</div>
+      </div>
+    </div>
+    <div class="nav-actions">
+      <button class="btn btn-ghost" id="btnShopView">Storefront</button>
+      <button class="btn btn-ghost" id="btnOrdersView">My Orders</button>
+      <button class="btn btn-ghost hidden" id="btnManagerView">Manager Portal</button>
+      <button class="btn btn-primary" id="btnOpenCart">Cart <span id="cartBadge" class="badge">0</span></button>
+      <button class="btn btn-outline" id="btnSwitchRole">Switch Role</button>
+    </div>
+  </header>
+
+  <!-- Role Auth Modal -->
+  <div id="authModal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <span class="eyebrow">SNEAKYLINK PORTAL</span>
+          <h2>Sign In to Footwear Platform</h2>
+        </div>
+      </div>
+      <div class="role-switch">
+        <button type="button" class="tab-btn active" id="tabCustomer">Customer Storefront</button>
+        <button type="button" class="tab-btn" id="tabManager">Manager Portal</button>
+      </div>
+
+      <form id="customerLoginForm" class="stack-gap">
+        <div class="grid-2">
+          <label>First Name *<input type="text" name="firstName" placeholder="e.g. Dantee" required /></label>
+          <label>Surname *<input type="text" name="lastName" placeholder="e.g. Moyo" required /></label>
+        </div>
+        <div class="grid-2">
+          <label>ID Number *<input type="text" name="idNumber" placeholder="e.g. 08-994821-K-08" required /></label>
+          <label>Email *<input type="email" name="email" placeholder="dantee@example.com" required /></label>
+        </div>
+        <div class="grid-3">
+          <label>Sex *
+            <select name="sex">
+              <option value="Male">Male</option>
+              <option value="Female">Female</option>
+              <option value="Other">Other</option>
+              <option value="Prefer not to say">Prefer not to say</option>
+            </select>
+          </label>
+          <label>Date of Birth *<input type="date" name="dateOfBirth" value="1999-05-14" required /></label>
+          <label>Phone<input type="text" name="phoneNumber" placeholder="+263 77 000 0000" /></label>
+        </div>
+        <div class="grid-2">
+          <label>Suburb / Location *<input type="text" name="location" placeholder="e.g. Kumalo" required /></label>
+          <label>City *<input type="text" name="city" value="Bulawayo" required /></label>
+        </div>
+        <button type="submit" class="btn btn-primary full-width">Enter Storefront & Sync Profile</button>
+      </form>
+
+      <form id="managerLoginForm" class="stack-gap hidden">
+        <p class="muted">Enter the manager password to unlock inventory management and order fulfillment controls.</p>
+        <label>Manager Password *
+          <input type="password" name="managerPassword" placeholder="Enter manager password" required />
+        </label>
+        <div id="managerAuthError" class="error-text hidden"></div>
+        <button type="submit" class="btn btn-primary full-width">Unlock Manager Portal</button>
+      </form>
+    </div>
+  </div>
+
+  <main class="container">
+    <!-- STOREFRONT SECTION -->
+    <section id="storefrontSection">
+      <div class="hero-card">
+        <span class="eyebrow">SPRING BOOT + MYSQL LIVE INVENTORY</span>
+        <h1>Precision Footwear. Built for Every Surface.</h1>
+        <p class="muted">Browse <strong id="catalogCount">48</strong> shoe models with live stock counts, multi-attribute filtering, persistent shopping cart, and scheduled delivery or showroom pickup.</p>
+
+        <div class="search-row">
+          <input type="text" id="searchInput" placeholder="Search by model, brand, SKU, colorway, or material..." />
+          <button class="btn btn-outline" id="btnResetFilters">Reset Filters</button>
+        </div>
+
+        <div class="filters-grid">
+          <label>Primary Color
+            <select id="filterColor">
+              <option value="all">All Colors</option>
+              <option value="Blue">Blue</option>
+              <option value="Black">Black</option>
+              <option value="White">White</option>
+              <option value="Grey">Grey</option>
+              <option value="Green">Green</option>
+              <option value="Red">Red</option>
+              <option value="Orange">Orange</option>
+              <option value="Beige">Beige</option>
+              <option value="Brown">Brown</option>
+              <option value="Yellow">Yellow</option>
+              <option value="Purple">Purple</option>
+            </select>
+          </label>
+          <label>Colorway
+            <select id="filterColorway">
+              <option value="all">All Colorways</option>
+            </select>
+          </label>
+          <label>Size Range
+            <select id="filterSizeRange">
+              <option value="all">All Size Ranges</option>
+              <option value="US 6-12">US 6-12</option>
+              <option value="US 6-11">US 6-11</option>
+              <option value="US 7-12">US 7-12</option>
+              <option value="US 7-13">US 7-13</option>
+              <option value="US 8-13">US 8-13</option>
+            </select>
+          </label>
+          <label>Exact US Size
+            <select id="filterExactSize">
+              <option value="any">Any Size</option>
+              <option value="6">US 6</option>
+              <option value="7">US 7</option>
+              <option value="8">US 8</option>
+              <option value="9">US 9</option>
+              <option value="10">US 10</option>
+              <option value="11">US 11</option>
+              <option value="12">US 12</option>
+              <option value="13">US 13</option>
+            </select>
+          </label>
+          <label>Material
+            <select id="filterMaterial">
+              <option value="all">All Materials</option>
+              <option value="Engineered Mesh">Engineered Mesh</option>
+              <option value="Knit Mesh">Knit Mesh</option>
+              <option value="Full-Grain Leather">Full-Grain Leather</option>
+              <option value="Ripstop Mesh">Ripstop Mesh</option>
+              <option value="Primeknit">Primeknit</option>
+              <option value="Synthetic Leather">Synthetic Leather</option>
+              <option value="Suede & Nubuck">Suede & Nubuck</option>
+              <option value="Dual-Density Foam">Dual-Density Foam</option>
+            </select>
+          </label>
+          <label>Category
+            <select id="filterCategory">
+              <option value="all">All Categories</option>
+              <option value="Running">Running</option>
+              <option value="Basketball">Basketball</option>
+              <option value="Trail Running">Trail Running</option>
+              <option value="Lifestyle">Lifestyle</option>
+              <option value="Training">Training</option>
+              <option value="Recovery">Recovery</option>
+              <option value="Skateboarding">Skateboarding</option>
+            </select>
+          </label>
+          <label>Sort By
+            <select id="sortBy">
+              <option value="featured">Featured</option>
+              <option value="price_asc">Price: Low to High</option>
+              <option value="price_desc">Price: High to Low</option>
+              <option value="name_asc">Model: A to Z</option>
+            </select>
+          </label>
+          <label class="checkbox-label">
+            <input type="checkbox" id="inStockOnly" /> In Stock Only
+          </label>
+        </div>
+      </div>
+
+      <div id="shoeGrid" class="shoe-grid"></div>
+    </section>
+
+    <!-- ORDERS SECTION -->
+    <section id="ordersSection" class="hidden">
+      <div class="section-header">
+        <div>
+          <span class="eyebrow">ORDER FULFILLMENT</span>
+          <h2 id="ordersHeading">Orders</h2>
+        </div>
+      </div>
+      <div id="ordersList" class="stack-gap"></div>
+    </section>
+
+    <!-- MANAGER SECTION -->
+    <section id="managerSection" class="hidden">
+      <div class="section-header">
+        <div>
+          <span class="eyebrow">MANAGER BACKEND</span>
+          <h2>Inventory & Order Control</h2>
+        </div>
+        <button class="btn btn-primary" id="btnNewShoe">+ Add New Shoe</button>
+      </div>
+
+      <div id="kpiGrid" class="kpi-grid"></div>
+
+      <div class="card stack-gap">
+        <h3>Manage All Orders & Delivery Status</h3>
+        <div id="managerOrdersList" class="stack-gap"></div>
+      </div>
+
+      <div class="card stack-gap">
+        <h3>Shoe Inventory Catalog</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>SKU</th>
+                <th>Model</th>
+                <th>Brand</th>
+                <th>Colorway</th>
+                <th>Material</th>
+                <th>Price</th>
+                <th>Stock</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="managerShoesBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Cart & Checkout Drawer Modal -->
+  <div id="cartModal" class="modal-backdrop hidden">
+    <div class="modal-card wide">
+      <div class="modal-header">
+        <h2>Your Persistent Shopping Cart</h2>
+        <button class="btn btn-ghost" id="btnCloseCart">✕</button>
+      </div>
+      <div id="cartItemsContainer" class="stack-gap"></div>
+      <hr class="divider" />
+      <form id="checkoutForm" class="stack-gap">
+        <h3>Checkout & Fulfillment</h3>
+        <div class="grid-2">
+          <label>Fulfillment Method *
+            <select id="fulfillmentMethod" name="fulfillmentMethod">
+              <option value="delivery">Standard Delivery</option>
+              <option value="pickup">In-Store Showroom Pickup</option>
+            </select>
+          </label>
+          <label>Dynamic Window / Delivery Date *
+            <input type="text" id="fulfillmentSchedule" name="fulfillmentSchedule" readonly />
+          </label>
+        </div>
+        <div class="grid-3">
+          <label>Payment Method *
+            <select name="paymentMethod">
+              <option value="Card">Debit / Credit Card</option>
+              <option value="Mobile Money">Mobile Money / Instant Transfer</option>
+              <option value="Cash on Delivery / Pickup">Cash on Delivery / Pickup</option>
+            </select>
+          </label>
+          <label>Delivery / Pickup Address *
+            <input type="text" name="deliveryLocation" placeholder="Street / Suburb" required />
+          </label>
+          <label>City *
+            <input type="text" name="deliveryCity" value="Bulawayo" required />
+          </label>
+        </div>
+        <label>Delivery Notes
+          <input type="text" name="deliveryNotes" placeholder="Gate code, preferred drop-off instructions..." />
+        </label>
+        <div class="checkout-footer">
+          <div>Total: <strong id="cartSubtotal">$0.00</strong></div>
+          <button type="submit" class="btn btn-primary">Complete Checkout</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Create / Edit Shoe Modal -->
+  <div id="shoeModal" class="modal-backdrop hidden">
+    <div class="modal-card wide">
+      <div class="modal-header">
+        <h2 id="shoeModalTitle">Add Shoe Model</h2>
+        <button class="btn btn-ghost" id="btnCloseShoeModal">✕</button>
+      </div>
+      <form id="shoeForm" class="stack-gap">
+        <input type="hidden" name="id" />
+        <div class="grid-3">
+          <label>SKU *<input type="text" name="sku" required /></label>
+          <label>Model Name *<input type="text" name="modelName" required /></label>
+          <label>Brand *<input type="text" name="brand" required /></label>
+        </div>
+        <div class="grid-3">
+          <label>Category *<input type="text" name="category" required /></label>
+          <label>Colorway *<input type="text" name="colorway" required /></label>
+          <label>Primary Color *<input type="text" name="primaryColor" required /></label>
+        </div>
+        <div class="grid-3">
+          <label>Size Range *<input type="text" name="sizeRange" value="US 7-12" required /></label>
+          <label>Available Sizes *<input type="text" name="availableSizes" value="7,8,9,10,11,12" required /></label>
+          <label>Material *<input type="text" name="material" required /></label>
+        </div>
+        <div class="grid-3">
+          <label>Price (USD) *<input type="number" step="0.01" name="priceUsd" required /></label>
+          <label>Stock Quantity *<input type="number" name="stockQuantity" required /></label>
+          <label>Featured
+            <select name="featured">
+              <option value="true">Yes</option>
+              <option value="false">No</option>
+            </select>
+          </label>
+        </div>
+        <div class="grid-2">
+          <label>Image URL or Base64 *<input type="text" name="imageUrl" required /></label>
+          <label>Upload Image File<input type="file" id="shoeImageFile" accept="image/*" /></label>
+        </div>
+        <label>Description<textarea name="description" rows="2"></textarea></label>
+        <button type="submit" class="btn btn-primary full-width">Save Shoe to MySQL</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+  <script src="app.js"></script>
+</body>
+</html>
